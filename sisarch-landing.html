@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SisArch — Platform Perancangan Sistem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#0B1120;
+    --bg-surface:#111A2E;
+    --bg-elevated:#16213D;
+    --border-subtle:#23304F;
+    --brand-primary:#3B82F6;
+    --brand-cyan:#22D3EE;
+    --brand-violet:#8B5CF6;
+    --text-primary:#F1F5F9;
+    --text-secondary:#94A3B8;
+    --text-muted:#64748B;
+
+    --maxw:1200px;
+    --pad:80px;
+    --r-sm:8px; --r-md:12px; --r-lg:20px; --r-full:999px;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg-base);
+    color:var(--text-primary);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--brand-primary);color:#fff}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--body);font-size:15px;font-weight:600;
+    padding:13px 24px;border-radius:var(--r-md);
+    border:1px solid transparent;cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn-primary{background:var(--brand-primary);color:#fff;box-shadow:0 6px 20px -6px rgba(59,130,246,.6)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px -8px rgba(59,130,246,.7)}
+  .btn-ghost{background:var(--bg-elevated);color:var(--text-primary);border-color:var(--border-subtle)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:var(--brand-primary)}
+  .btn svg{width:16px;height:16px}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--text-secondary);
+    padding:7px 14px;border:1px solid var(--border-subtle);border-radius:var(--r-full);
+    background:var(--bg-elevated);
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-cyan);box-shadow:0 0 10px var(--brand-cyan)}
+
+  .section-tag{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brand-cyan)}
+
+  /* ---------- navbar ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,17,32,.72);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-subtle);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;height:74px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-primary),var(--brand-cyan));position:relative}
+  .logo .mark::after{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.85);border-radius:3px}
+  .nav-links{display:flex;gap:32px}
+  .nav-links a{font-size:15px;font-weight:500;color:var(--text-secondary);transition:color .15s}
+  .nav-links a:hover,.nav-links a.active{color:var(--text-primary)}
+  .nav-right{display:flex;align-items:center;gap:14px}
+  .nav-right .signin{font-size:15px;font-weight:500;color:var(--text-secondary)}
+  .nav-right .signin:hover{color:var(--text-primary)}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:0}
+  .burger span{width:22px;height:2px;background:var(--text-primary);border-radius:2px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:96px 0 110px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(640px circle at 78% 18%, rgba(34,211,238,.12), transparent 60%),
+      radial-gradient(700px circle at 12% 88%, rgba(139,92,246,.12), transparent 60%);
+  }
+  .grid-bg{
+    position:absolute;inset:0;z-index:0;opacity:.5;
+    background-image:linear-gradient(var(--border-subtle) 1px,transparent 1px),linear-gradient(90deg,var(--border-subtle) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(circle at 50% 35%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 35%,#000 0%,transparent 72%);
+  }
+  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 540px;gap:64px;align-items:center}
+  .hero h1{
+    font-family:var(--display);font-weight:700;
+    font-size:clamp(38px,5vw,58px);line-height:1.06;letter-spacing:-.025em;margin:22px 0 0;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(120deg,var(--brand-cyan),var(--brand-primary));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero p.lead{font-size:18px;color:var(--text-secondary);margin:24px 0 0;max-width:540px}
+  .hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+  .hero-meta{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
+  .hero-meta .m{display:flex;flex-direction:column}
+  .hero-meta .m b{font-family:var(--display);font-size:24px;font-weight:600;color:var(--text-primary)}
+  .hero-meta .m span{font-size:13px;color:var(--text-muted)}
+
+  /* ---------- architecture diagram ---------- */
+  .diagram{
+    position:relative;background:var(--bg-surface);border:1px solid var(--border-subtle);
+    border-radius:var(--r-lg);padding:26px 24px 30px;
+    box-shadow:0 24px 60px -16px rgba(0,0,0,.6);
+  }
+  .diagram .d-title{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--text-muted);margin-bottom:20px}
+  .d-tiers{display:flex;flex-direction:column;gap:0;align-items:center}
+  .d-row{display:flex;gap:14px;justify-content:center;width:100%}
+  .node{
+    background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--r-md);
+    padding:12px 14px;text-align:center;min-width:120px;position:relative;overflow:hidden;
+    flex:1;
+  }
+  .node .accent{position:absolute;top:0;left:0;right:0;height:3px}
+  .node .nl{font-size:13px;font-weight:600;color:var(--text-primary)}
+  .node .ns{font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-top:3px;display:block}
+  .ac-cyan{background:var(--brand-cyan)} .ac-blue{background:var(--brand-primary)} .ac-violet{background:var(--brand-violet)}
+  .connector{width:2px;height:26px;background:linear-gradient(var(--brand-primary),rgba(59,130,246,.15))}
+  .connector.wide{width:60%;height:2px;background:var(--border-subtle);margin:0 auto}
+  .pulse{animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+  /* ---------- reveal animation ---------- */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pulse{animation:none}}
+
+  /* ---------- generic section header ---------- */
+  .sec{padding:96px 0}
+  .sec-head{max-width:680px;margin:0 auto 56px;text-align:center}
+  .sec-head h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;margin:14px 0 0;line-height:1.12}
+  .sec-head p{color:var(--text-secondary);font-size:17px;margin-top:16px}
+
+  /* ---------- trusted ---------- */
+  .trusted{border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
+  .trusted .wrap{padding-top:30px;padding-bottom:30px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;justify-content:center}
+  .trusted .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+  .trusted .brands{display:flex;gap:38px;flex-wrap:wrap;justify-content:center}
+  .trusted .brands span{font-family:var(--display);font-weight:600;font-size:18px;color:var(--text-secondary);opacity:.7;transition:opacity .2s}
+  .trusted .brands span:hover{opacity:1}
+
+  /* ---------- features ---------- */
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .fcard{
+    background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-lg);
+    padding:28px;transition:transform .2s ease,border-color .2s ease;
+  }
+  .fcard:hover{transform:translateY(-4px);border-color:var(--brand-primary)}
+  .fcard .ico{width:46px;height:46px;border-radius:var(--r-md);display:grid;place-items:center;margin-bottom:18px;background:var(--bg-elevated);border:1px solid var(--border-subtle)}
+  .fcard .ico svg{width:22px;height:22px;stroke:var(--brand-cyan)}
+  .fcard h3{font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .fcard p{color:var(--text-secondary);font-size:15px;margin-top:10px}
+
+  /* ---------- process ---------- */
+  .process{background:var(--bg-surface);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+  .step{position:relative;padding:28px 22px;border:1px solid var(--border-subtle);border-radius:var(--r-lg);background:var(--bg-base)}
+  .step .num{font-family:var(--mono);font-size:13px;color:var(--brand-cyan);letter-spacing:.1em}
+  .step h4{font-family:var(--display);font-size:17px;font-weight:600;margin:12px 0 8px}
+  .step p{font-size:14px;color:var(--text-secondary)}
+  .step .line{position:absolute;top:42px;right:-9px;width:18px;height:1px;background:var(--border-subtle)}
+  .step:last-child .line{display:none}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+  .stat b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(32px,4vw,48px);letter-spacing:-.02em;
+    background:linear-gradient(120deg,var(--text-primary),var(--brand-cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat span{color:var(--text-secondary);font-size:14px;margin-top:6px;display:block}
+
+  /* ---------- CTA ---------- */
+  .cta-band{position:relative;overflow:hidden;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:24px;padding:64px 48px;text-align:center}
+  .cta-band::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(500px circle at 20% 0%,rgba(59,130,246,.18),transparent 60%),
+    radial-gradient(500px circle at 90% 100%,rgba(34,211,238,.16),transparent 60%)}
+  .cta-band .inner{position:relative;z-index:1}
+  .cta-band h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.8vw,42px);letter-spacing:-.02em;line-height:1.1}
+  .cta-band p{color:var(--text-secondary);font-size:17px;margin:16px auto 0;max-width:520px}
+  .cta-band .hero-actions{justify-content:center}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border-subtle);padding:56px 0 40px;background:var(--bg-base)}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+  .foot-grid p{color:var(--text-muted);font-size:14px;margin-top:14px;max-width:280px}
+  .foot-col h5{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px}
+  .foot-col a{display:block;font-size:14px;color:var(--text-secondary);margin-bottom:10px;transition:color .15s}
+  .foot-col a:hover{color:var(--text-primary)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:48px;padding-top:24px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:12px}
+  .foot-bottom span{font-size:13px;color:var(--text-muted)}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:980px){
+    :root{--pad:40px}
+    .hero-inner{grid-template-columns:1fr;gap:48px}
+    .diagram{max-width:540px}
+    .features-grid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .step .line{display:none}
+    .stats{grid-template-columns:repeat(2,1fr);gap:32px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:640px){
+    :root{--pad:22px}
+    .nav-links,.nav-right .signin{display:none}
+    .burger{display:flex}
+    .features-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .cta-band{padding:44px 24px}
+    .hero-meta{gap:22px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a class="logo" href="#"><span class="mark"></span>SisArch</a>
+    <div class="nav-links">
+      <a href="#" class="active">Beranda</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#proses">Proses</a>
+      <a href="#tentang">Tentang</a>
+      <a href="#kontak">Kontak</a>
+    </div>
+    <div class="nav-right">
+      <a class="signin" href="#">Masuk</a>
+      <button class="btn btn-primary">Mulai Sekarang</button>
+      <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span>Platform Perancangan Sistem Modern</span>
+      <h1>Rancang sistem yang <span class="accent">andal, skalabel,</span> dan mudah dipahami</h1>
+      <p class="lead">SisArch membantu tim engineering memvisualisasikan arsitektur, mendokumentasikan keputusan desain, dan berkolaborasi dari konsep hingga implementasi — dalam satu ruang kerja terpadu.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary">Coba Gratis
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z"/></svg>
+          Lihat Demo
+        </button>
+      </div>
+      <div class="hero-meta">
+        <div class="m"><b>12.000+</b><span>Diagram dibuat</span></div>
+        <div class="m"><b>800+</b><span>Tim engineering</span></div>
+        <div class="m"><b>99,9%</b><span>Uptime layanan</span></div>
+      </div>
+    </div>
+
+    <!-- signature: architecture diagram -->
+    <div class="diagram">
+      <div class="d-title">System Architecture</div>
+      <div class="d-tiers">
+        <div class="d-row">
+          <div class="node"><span class="accent ac-cyan"></span><span class="nl">Client App</span><span class="ns">Web · Mobile</span></div>
+        </div>
+        <div class="connector pulse"></div>
+        <div class="d-row">
+          <div class="node" style="flex:0 0 70%"><span class="accent ac-blue"></span><span class="nl">API Gateway</span><span class="ns">REST · GraphQL</span></div>
+        </div>
+        <div class="connector wide"></div>
+        <div class="connector" style="height:14px"></div>
+        <div class="d-row">
+          <div class="node"><span class="accent ac-violet"></span><span class="nl">Auth Service</span><span class="ns">OAuth2</span></div>
+          <div class="node"><span class="accent ac-blue"></span><span class="nl">Core Service</span><span class="ns">Domain</span></div>
+          <div class="node"><span class="accent ac-cyan"></span><span class="nl">Data Service</span><span class="ns">Cache</span></div>
+        </div>
+        <div class="connector wide"></div>
+        <div class="connector" style="height:14px"></div>
+        <div class="d-row">
+          <div class="node" style="flex:0 0 60%"><span class="accent ac-blue"></span><span class="nl">Database</span><span class="ns">PostgreSQL · Replica</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUSTED -->
+<section class="trusted">
+  <div class="wrap">
+    <span class="lbl">Dipercaya oleh tim di</span>
+    <div class="brands">
+      <span>Nimbus</span><span>Vektora</span><span>Lattice</span><span>Orbit Labs</span><span>Meridian</span><span>Falcon</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="fitur">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="section-tag">Fitur</span>
+      <h2>Semua yang dibutuhkan untuk merancang sistem</h2>
+      <p>Dari sketsa arsitektur tingkat tinggi hingga detail komponen, SisArch menyatukan perancangan, dokumentasi, dan kolaborasi.</p>
+    </div>
+    <div class="features-grid">
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Kanvas Arsitektur</h3>
+        <p>Susun komponen, layanan, dan aliran data dengan koneksi otomatis dan tata letak yang rapi.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></div>
+        <h3>Catatan Keputusan (ADR)</h3>
+        <p>Dokumentasikan alasan di balik setiap pilihan desain agar konteksnya tidak hilang seiring waktu.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Kolaborasi Real-time</h3>
+        <p>Tinggalkan komentar, mention rekan, dan rancang bersama dalam satu ruang yang selalu sinkron.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></div>
+        <h3>Pustaka Komponen</h3>
+        <p>Pakai ulang pola arsitektur dan komponen standar tim agar setiap desain konsisten.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h3>Ekspor ke Kode</h3>
+        <p>Hasilkan kerangka infrastruktur dan skema dari diagram untuk mempercepat implementasi.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Tinjauan Keamanan</h3>
+        <p>Tandai titik rawan dan dependensi kritis sejak tahap perancangan, bukan setelah rilis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="sec process" id="proses">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="section-tag">Alur Kerja</span>
+      <h2>Dari ide menjadi arsitektur yang teruji</h2>
+      <p>Sebuah urutan empat tahap yang membawa tim dari diskusi awal hingga desain yang siap diimplementasikan.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><span class="line"></span><div class="num">01</div><h4>Petakan</h4><p>Tangkap kebutuhan, batasan, dan tujuan sistem dalam satu kanvas bersama.</p></div>
+      <div class="step reveal"><span class="line"></span><div class="num">02</div><h4>Rancang</h4><p>Susun komponen dan aliran data, lalu uji beberapa alternatif desain.</p></div>
+      <div class="step reveal"><span class="line"></span><div class="num">03</div><h4>Tinjau</h4><p>Kumpulkan masukan tim, catat keputusan, dan validasi trade-off.</p></div>
+      <div class="step reveal"><div class="num">04</div><h4>Terapkan</h4><p>Ekspor kerangka dan dokumentasi yang siap dipakai engineering.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="sec" id="tentang">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat reveal"><b>3×</b><span>Lebih cepat menyusun arsitektur</span></div>
+      <div class="stat reveal"><b>62%</b><span>Lebih sedikit revisi besar</span></div>
+      <div class="stat reveal"><b>40+</b><span>Integrasi & konektor</span></div>
+      <div class="stat reveal"><b>24/7</b><span>Dukungan untuk tim</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec" id="kontak" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <div class="inner">
+        <h2>Mulai rancang sistem berikutnya hari ini</h2>
+        <p>Coba SisArch gratis selama 14 hari. Tanpa kartu kredit, tanpa komitmen — cukup ide dan tim Anda.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary">Buat Akun Gratis
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn btn-ghost">Jadwalkan Demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#"><span class="mark"></span>SisArch</a>
+        <p>Platform perancangan sistem untuk tim yang membangun perangkat lunak andal dan mudah dirawat.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Produk</h5>
+        <a href="#fitur">Fitur</a><a href="#">Integrasi</a><a href="#">Harga</a><a href="#">Changelog</a>
+      </div>
+      <div class="foot-col">
+        <h5>Sumber Daya</h5>
+        <a href="#">Dokumentasi</a><a href="#">Panduan</a><a href="#">Blog</a><a href="#">Komunitas</a>
+      </div>
+      <div class="foot-col">
+        <h5>Perusahaan</h5>
+        <a href="#tentang">Tentang</a><a href="#">Karier</a><a href="#kontak">Kontak</a><a href="#">Privasi</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SisArch. Seluruh hak cipta dilindungi.</span>
+      <span>Dibuat untuk para perancang sistem.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{
+      if(e.isIntersecting){
+        e.target.style.transitionDelay = (e.target.dataset.delay || 0) + 'ms';
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach((el,idx)=>{
+    // stagger within groups
+    const siblings = el.parentElement.querySelectorAll('.reveal');
+    el.dataset.delay = (Array.from(siblings).indexOf(el) % 6) * 70;
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
